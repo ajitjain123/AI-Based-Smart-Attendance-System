@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Vision | Smart Attendance Monitoring System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-mode">
+
+    <!-- Background Ambient Glows -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-brain-circuit"></i>
+                </div>
+                <div class="brand-text">
+                    <h2>VisionAI</h2>
+                    <span>Smart Attendance</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#live-scanner" class="nav-link active" data-tab="live-scanner">
+                    <i class="fa-solid fa-camera-viewfinder"></i>
+                    <span>Live Scanner</span>
+                    <span class="pulse-indicator"></span>
+                </a>
+                <a href="#photo-input" class="nav-link" data-tab="photo-input">
+                    <i class="fa-solid fa-file-image"></i>
+                    <span>Photo Input</span>
+                </a>
+                <a href="#dashboard" class="nav-link" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-mixed"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#members" class="nav-link" data-tab="members">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Members DB</span>
+                </a>
+                <a href="#logs" class="nav-link" data-tab="logs">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                    <span>Attendance Logs</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <span class="status-dot online"></span>
+                    <div class="status-info">
+                        <small>AI Engine Status</small>
+                        <strong>Neural Model v2.4 Ready</strong>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1 id="page-heading">Live AI Scanner Mode</h1>
+                    <p id="page-subheading">Real-time biometrics matching and attendance marking</p>
+                </div>
+
+                <div class="header-actions">
+                    <div class="time-widget">
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="current-clock">00:00:00 AM</span>
+                    </div>
+
+                    <button class="btn btn-outline" id="btn-quick-sample">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Load Demo Data
+                    </button>
+                    
+                    <button class="btn btn-primary" id="btn-open-register-modal">
+                        <i class="fa-solid fa-user-plus"></i> Register Member
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB 1: Live Webcam Scanner -->
+            <section id="tab-live-scanner" class="tab-content active">
+                <div class="scanner-grid">
+                    <!-- Left: Camera Viewport -->
+                    <div class="card camera-card">
+                        <div class="card-header border-bottom">
+                            <div class="card-title">
+                                <i class="fa-solid fa-video text-cyan"></i> Live Camera Feed
+                            </div>
+                            <div class="camera-controls">
+                                <span class="badge badge-success" id="camera-status-tag">
+                                    <i class="fa-solid fa-circle"></i> Camera Active
+                                </span>
+                                <button class="btn-icon" id="toggle-camera-btn" title="Toggle Camera">
+                                    <i class="fa-solid fa-power-off"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="camera-viewport-container">
+                            <video id="webcam-video" autoplay playsinline muted></video>
+                            <canvas id="face-canvas"></canvas>
+
+                            <!-- AI Scanning Visual Overlay -->
+                            <div class="radar-overlay" id="radar-overlay">
+                                <div class="scanner-line"></div>
+                                <div class="corner-bracket top-left"></div>
+                                <div class="corner-bracket top-right"></div>
+                                <div class="corner-bracket bottom-left"></div>
+                                <div class="corner-bracket bottom-right"></div>
+                            </div>
+
+                            <div class="camera-fallback hidden" id="camera-fallback">
+                                <i class="fa-solid fa-video-slash"></i>
+                                <p>Camera Stream Disconnected or Restricted</p>
+                                <button class="btn btn-primary" id="enable-camera-btn">Enable Camera</button>
+                            </div>
+                        </div>
+
+                        <div class="camera-footer">
+                            <div class="scanner-mode-switch">
+                                <label><i class="fa-solid fa-bolt text-amber"></i> Auto Recognition Mode:</label>
+                                <input type="checkbox" id="toggle-auto-mark" checked>
+                            </div>
+                            <button class="btn btn-primary btn-glow" id="manual-scan-btn">
+                                <i class="fa-solid fa-expand text-white"></i> Scan Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Recognition Feedback & Recent Hits -->
+                    <div class="scanner-sidebar-column">
+                        <!-- Recognition Card -->
+                        <div class="card match-feedback-card" id="match-card">
+                            <div class="card-header">
+                                <div class="card-title"><i class="fa-solid fa-shield-check text-cyan"></i> AI Biometric Analytics</div>
+                                <span class="badge badge-success" id="liveness-badge"><i class="fa-solid fa-user-shield"></i> Anti-Spoofing: Verified</span>
+                            </div>
+                            <div class="match-content text-center" id="match-content">
+                                <div class="profile-avatar-container">
+                                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" alt="Detected Avatar" id="detected-avatar">
+                                    <div class="match-ring"></div>
+                                </div>
+                                <h3 id="detected-name">Align Face to Camera</h3>
+                                <p id="detected-role" class="text-muted">Awaiting biometric detection...</p>
+
+                                <!-- AI Emotion & Mask Tags -->
+                                <div class="ai-tags-row" style="display:flex; justify-content:center; gap:0.5rem; margin-top:0.5rem;">
+                                    <span class="badge badge-neutral" id="tag-emotion"><i class="fa-solid fa-face-smile text-amber"></i> Emotion: Neutral</span>
+                                    <span class="badge badge-neutral" id="tag-mask"><i class="fa-solid fa-mask-face text-cyan"></i> Mask: None</span>
+                                </div>
+
+                                <div class="match-details-grid">
+                                    <div class="detail-box">
+                                        <small>Match Confidence</small>
+                                        <strong id="match-confidence">0%</strong>
+                                    </div>
+                                    <div class="detail-box">
+                                        <small>User ID</small>
+                                        <strong id="match-id">--</strong>
+                                    </div>
+                                    <div class="detail-box">
+                                        <small>Status</small>
+                                        <span class="badge badge-neutral" id="match-status">Standby</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Anti-Spoofing & Proxy Anomaly Banner -->
+                        <div class="card proxy-alert-card hidden" id="proxy-alert-box" style="border-color: var(--red); background: rgba(239,68,68,0.15);">
+                            <div class="card-title text-red"><i class="fa-solid fa-triangle-exclamation"></i> AI Proxy Flagged!</div>
+                            <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.4rem;">Multiple faces or spoofing attempt detected. Verification locked.</p>
+                        </div>
+
+                        <!-- Live Session Activity Stream -->
+                        <div class="card activity-card">
+                            <div class="card-header">
+                                <div class="card-title"><i class="fa-solid fa-list-timeline text-amber"></i> Real-time Detections</div>
+                            </div>
+                            <div class="activity-feed" id="activity-feed">
+                                <!-- Dynamic item list -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: Photo Input Processing -->
+            <section id="tab-photo-input" class="tab-content">
+                <div class="photo-input-layout">
+                    <div class="card upload-card">
+                        <div class="card-header">
+                            <div class="card-title"><i class="fa-solid fa-cloud-arrow-up text-cyan"></i> Upload Photo for Batch Attendance</div>
+                        </div>
+                        
+                        <div class="dropzone" id="image-dropzone">
+                            <i class="fa-solid fa-image-polaroid dropzone-icon"></i>
+                            <h3>Drag & Drop Image Here</h3>
+                            <p>or click to browse from your device (JPG, PNG, WEBP)</p>
+                            <input type="file" id="photo-file-input" accept="image/*" class="hidden">
+                        </div>
+
+                        <div class="uploaded-preview-container hidden" id="photo-preview-box">
+                            <div class="image-wrapper">
+                                <img id="uploaded-image-preview" src="" alt="Uploaded Photo">
+                                <canvas id="photo-detection-canvas"></canvas>
+                            </div>
+                            <div class="upload-actions">
+                                <button class="btn btn-outline" id="reupload-btn"><i class="fa-solid fa-arrow-rotate-left"></i> Change Image</button>
+                                <button class="btn btn-primary btn-glow" id="process-photo-btn"><i class="fa-solid fa-microchip"></i> Scan Faces & Mark Attendance</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card photo-results-card">
+                        <div class="card-header">
+                            <div class="card-title"><i class="fa-solid fa-user-check text-green"></i> Scanned Attendance Results</div>
+                        </div>
+                        <div class="photo-results-body" id="photo-results-body">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-scan"></i>
+                                <p>Upload an image and click <strong>Scan Faces</strong> to extract recognized profiles.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: Dashboard Analytics -->
+            <section id="tab-dashboard" class="tab-content">
+                <!-- Metrics Bar -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-cyan-soft">
+                            <i class="fa-solid fa-users text-cyan"></i>
+                        </div>
+                        <div class="stat-info">
+                            <small>Total Members</small>
+                            <h2 id="dash-total-members">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon bg-green-soft">
+                            <i class="fa-solid fa-user-check text-green"></i>
+                        </div>
+                        <div class="stat-info">
+                            <small>Present Today</small>
+                            <h2 id="dash-present-today">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon bg-red-soft">
+                            <i class="fa-solid fa-user-xmark text-red"></i>
+                        </div>
+                        <div class="stat-info">
+                            <small>Absent</small>
+                            <h2 id="dash-absent-today">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon bg-amber-soft">
+                            <i class="fa-solid fa-clock-three text-amber"></i>
+                        </div>
+                        <div class="stat-info">
+                            <small>Late Arrivals</small>
+                            <h2 id="dash-late-today">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-grid">
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <div class="card-title"><i class="fa-solid fa-chart-line text-cyan"></i> Attendance Rate Trend (Weekly)</div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <div class="card-title"><i class="fa-solid fa-chart-pie text-amber"></i> Department Wise Attendance</div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="deptChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: Members DB -->
+            <section id="tab-members" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fa-solid fa-users text-cyan"></i> Registered Members Database</div>
+                        <div class="table-actions">
+                            <input type="text" id="search-member-input" class="form-input" placeholder="Search by name, ID, or dept...">
+                            <button class="btn btn-primary" id="btn-add-member-tab"><i class="fa-solid fa-plus"></i> Add New Member</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Avatar</th>
+                                    <th>Member Name</th>
+                                    <th>ID Number</th>
+                                    <th>Department</th>
+                                    <th>Role</th>
+                                    <th>Registration Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="members-table-body">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: Attendance Logs -->
+            <section id="tab-logs" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fa-solid fa-receipt text-cyan"></i> Historical Attendance Records</div>
+                        <div class="table-actions">
+                            <input type="date" id="log-date-filter" class="form-input">
+                            <select id="log-status-filter" class="form-select">
+                                <option value="ALL">All Statuses</option>
+                                <option value="Present">Present</option>
+                                <option value="Late">Late</option>
+                                <option value="Absent">Absent</option>
+                            </select>
+                            <button class="btn btn-success" id="export-csv-btn">
+                                <i class="fa-solid fa-file-csv"></i> Export CSV Report
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Member Name</th>
+                                    <th>ID</th>
+                                    <th>Department</th>
+                                    <th>Input Mode</th>
+                                    <th>Status</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-table-body">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- REGISTER MEMBER MODAL -->
+    <div class="modal-backdrop hidden" id="register-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-plus text-cyan"></i> Register New Member</h3>
+                <button class="modal-close" id="close-register-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="register-member-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="reg-name" class="form-input" placeholder="e.g. Rahul Sharma" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ID / Roll Number</label>
+                            <input type="text" id="reg-id" class="form-input" placeholder="e.g. EMP-1042" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select id="reg-dept" class="form-select" required>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="AI & Data Science">AI & Data Science</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Human Resources">Human Resources</option>
+                                <option value="Operations">Operations</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select id="reg-role" class="form-select" required>
+                            <option value="Student">Student</option>
+                            <option value="Employee">Employee</option>
+                            <option value="Faculty">Faculty</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Facial Photo Source</label>
+                        <div class="image-input-options">
+                            <button type="button" class="btn btn-outline active" id="opt-cam-snapshot">
+                                <i class="fa-solid fa-camera"></i> Snap from Camera
+                            </button>
+                            <button type="button" class="btn btn-outline" id="opt-url-upload">
+                                <i class="fa-solid fa-link"></i> Image URL / Data
+                            </button>
+                        </div>
+
+                        <div class="snap-box" id="snap-preview-box">
+                            <img id="reg-photo-preview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200" alt="Preview">
+                            <button type="button" class="btn btn-sm btn-primary" id="btn-take-snapshot">Capture Photo</button>
+                        </div>
+                        
+                        <div class="snap-box hidden" id="url-input-box">
+                            <input type="text" id="reg-image-url" class="form-input" placeholder="Paste Image URL or select file...">
+                            <input type="file" id="reg-file-picker" accept="image/*" class="hidden">
+                            <button type="button" class="btn btn-sm btn-outline" id="btn-browse-photo"><i class="fa-solid fa-folder-open"></i> File</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="btn-cancel-register">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-glow">Save Member & Embed Vector</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <i class="toast-icon fa-solid fa-circle-check"></i>
+        <span id="toast-message">Action successful!</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
